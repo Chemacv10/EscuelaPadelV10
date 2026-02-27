@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grupos – Escuela de Pádel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/nav.css"/>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+
+  <!-- ── Header ── -->
+    <!-- ── TÍTULO ── -->
+  <div class="app-title">
+    <div class="app-title-left">
+      <img src="../icons/logo.png" alt="Logo"/>
+      <div>
+        <h1>Escuela de <span>Pádel</span></h1>
+        <div class="sub" id="pageSubtitle">—</div>
+      </div>
+    </div>
+    <div id="pageBadge"></div>
+  </div>
+  <div class="nav-divider"></div>
+  <nav class="main-nav">
+    <div class="nav-row">
+      <a class="nav-item" href="../index.html"><img src="../icons/nav/inicio.png"/><span class="lbl">Inicio</span></a>
+      <a class="nav-item" href="alumnos.html"><img src="../icons/nav/alumnos.png"/><span class="lbl">Alumnos</span></a>
+      <a class="nav-item" href="grupos.html" style="background:var(--azul-suave);"><img src="../icons/nav/grupos.png"/><span class="lbl" style="color:var(--azul);">Grupos</span></a>
+      <a class="nav-item" href="ejercicios.html"><img src="../icons/nav/ejercicios.png"/><span class="lbl">Ejercicios</span></a>
+    </div>
+    <div class="nav-row">
+      <a class="nav-item" href="clases.html"><img src="../icons/nav/clases.png"/><span class="lbl">Clases</span></a>
+      <a class="nav-item" href="torneos.html"><img src="../icons/nav/torneos.png"/><span class="lbl">Torneos</span></a>
+      <a class="nav-item" href="estadisticas.html"><img src="../icons/nav/estadisticas.png"/><span class="lbl">Stats</span></a>
+    </div>
+  </nav>
+  <div class="content-divider"></div>
+
+  <!-- ── Contenido ── -->
+  <main class="page-wrapper">
+
+    <div class="section-header">
+      <h2 class="section-title">👨‍👩‍👧‍👦 Grupos</h2>
+      <span class="section-count" id="sectionCount">0 grupos</span>
+    </div>
+
+    <!-- Buscador -->
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Buscar por nombre o nivel…" oninput="renderLista()" />
+    </div>
+
+    <!-- Lista -->
+    <div class="items-list" id="listaGrupos"></div>
+
+  </main>
+
+  <!-- ── FAB: añadir grupo ── -->
+  <button class="fab" onclick="abrirModal()" title="Añadir grupo">＋</button>
+
+  <!-- ── Bottom Navigation ── -->
+  <nav class="bottom-nav">
+    <a class="nav-item" href="../index.html"><span class="nav-icon">🏠</span><span class="nav-label">Inicio</span></a>
+    <a class="nav-item" href="alumnos.html"><span class="nav-icon">👥</span><span class="nav-label">Alumnos</span></a>
+    <a class="nav-item active" href="grupos.html"><span class="nav-icon">👨‍👩‍👧‍👦</span><span class="nav-label">Grupos</span></a>
+    <a class="nav-item" href="ejercicios.html"><span class="nav-icon">🎾</span><span class="nav-label">Ejercicios</span></a>
+    <a class="nav-item" href="clases.html"><span class="nav-icon">📅</span><span class="nav-label">Clases</span></a>
+    <a class="nav-item" href="torneos.html"><span class="nav-icon">🏆</span><span class="nav-label">Torneos</span></a>
+    <a class="nav-item" href="estadisticas.html"><span class="nav-icon">📊</span><span class="nav-label">Stats</span></a>
+  </nav>
+
+  <!-- ── Modal: Añadir / Editar grupo ── -->
+  <div class="modal-overlay" id="modalOverlay" onclick="cerrarModalOverlay(event)">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <h3 class="modal-title" id="modalTitle">Nuevo Grupo</h3>
+
+      <div class="form-group">
+        <label>Nombre del grupo *</label>
+        <input type="text" id="fNombre" placeholder="Ej: Grupo Martes Mañana" autocomplete="off" />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nivel *</label>
+          <select id="fNivel">
+            <option value="Principiante">Principiante</option>
+            <option value="Intermedio">Intermedio</option>
+            <option value="Avanzado">Avanzado</option>
+            <option value="Mixto">Mixto</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Pista asignada</label>
+          <select id="fPista">
+            <option value="1">Pista 1</option>
+            <option value="2">Pista 2</option>
+            <option value="3">Pista 3</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-secondary" onclick="cerrarModal()">Cancelar</button>
+        <button class="btn btn-primary" id="btnGuardar" onclick="guardarGrupo()">Guardar grupo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Modal: Confirmación eliminar grupo ── -->
+  <div class="confirm-modal" id="confirmModal">
+    <div class="confirm-box">
+      <div class="confirm-title" id="confirmTitle">⚠️ Eliminar grupo</div>
+      <div class="confirm-text" id="confirmText"></div>
+
+      <!-- Selector de grupo destino (si hay alumnos) -->
+      <select id="confirmSelectGrupo" class="confirm-select">
+        <option value="">Selecciona un grupo destino…</option>
+      </select>
+
+      <div class="confirm-btns" id="confirmBtns">
+        <!-- Se rellena dinámicamente -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <script src="../data/store.js"></script>
+  <script src="grupos.js"></script>
+
+</body>
+</html>

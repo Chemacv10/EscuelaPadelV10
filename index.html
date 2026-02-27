@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <title>Escuela de Pádel</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="icon" href="favicon.ico"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/nav.css"/>
+  <style>
+    .app-title { padding: 14px 16px 14px; }
+    .app-title h1 { font-size: 1.5rem; }
+    .main-nav .nav-item[href="index.html"] {
+      box-shadow: 0 1px 3px rgba(74,144,217,0.08), 0 4px 10px rgba(74,144,217,0.20), inset 0 1px 0 rgba(255,255,255,0.9);
+      background: var(--azul-suave);
+    }
+    /* Index nav paths sin modules/ */
+    .dashboard-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 16px; }
+    .dash-card {
+      background: white; border-radius: 14px; padding: 16px;
+      box-shadow: 0 2px 10px rgba(74,144,217,0.08);
+      display: flex; flex-direction: column; gap: 6px;
+      cursor: pointer; transition: all .15s; text-decoration: none;
+    }
+    .dash-card:active { transform: translateY(2px); }
+    .dash-card .dc-icon { font-size: 1.8rem; }
+    .dash-card .dc-num { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 800; color: var(--gris-1); line-height: 1; }
+    .dash-card .dc-lbl { font-size: .72rem; font-weight: 700; color: var(--gris-3); text-transform: uppercase; letter-spacing: .4px; }
+    .dash-card .dc-sub { font-size: .7rem; color: var(--gris-4); }
+    .dash-card.azul   .dc-num { color: var(--azul); }
+    .dash-card.verde  .dc-num { color: var(--verde); }
+    .dash-card.amarillo .dc-num { color: var(--amarillo); }
+    .dash-card.rojo   .dc-num { color: var(--rojo); }
+    .accesos { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; margin-bottom: 16px; }
+    .acceso {
+      background: white; border-radius: 12px; padding: 14px;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 2px 8px rgba(74,144,217,0.07);
+      cursor: pointer; text-decoration: none; transition: all .15s;
+    }
+    .acceso:active { transform: translateY(1px); }
+    .acceso img { width: 36px; height: 36px; object-fit: contain; }
+    .acceso .ac-lbl { font-size: .8rem; font-weight: 700; color: var(--gris-1); }
+    .acceso .ac-sub { font-size: .65rem; color: var(--gris-3); margin-top: 1px; }
+    .section-title { font-size: .7rem; font-weight: 800; color: var(--gris-2); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .section-title::after { content: ''; flex: 1; height: 1px; background: #e8f0f7; }
+    .proximas { display: flex; flex-direction: column; gap: 0; }
+    .proxima-item { display: flex; align-items: center; padding: 11px 14px; gap: 12px; border-bottom: 1px solid #f0f5fb; background: white; }
+    .proxima-item:first-child { border-radius: 12px 12px 0 0; }
+    .proxima-item:last-child  { border-radius: 0 0 12px 12px; border-bottom: none; }
+    .proxima-hora { font-size: .7rem; font-weight: 800; color: var(--azul); min-width: 40px; }
+    .proxima-info .pi-nombre { font-weight: 700; font-size: .84rem; color: var(--gris-1); }
+    .proxima-info .pi-sub    { font-size: .68rem; color: var(--gris-3); }
+    .btn-exportar { display: flex; align-items: center; gap: 6px; background: var(--gris-bg); border: 1.5px solid #dde8f2; border-radius: 10px; padding: 8px 14px; font-family: inherit; font-size: .78rem; font-weight: 700; color: var(--gris-2); cursor: pointer; }
+    .header-actions { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+  <!-- TÍTULO -->
+  <div class="app-title">
+    <div class="app-title-left">
+      <img src="icons/logo.png" alt="Logo"/>
+      <div>
+        <h1>Escuela de <span>Pádel</span></h1>
+        <div class="sub" id="fechaHoy"></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+      <div class="header-actions">
+        <button class="btn-exportar" onclick="exportarDatos()" title="Exportar datos">💾</button>
+        <label class="btn-exportar" style="cursor:pointer;" title="Importar datos">
+          📂 <input type="file" accept=".json" style="display:none" onchange="onImportar(event)"/>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-divider"></div>
+
+  <!-- MENÚ 7 ICONOS -->
+  <nav class="main-nav">
+    <div class="nav-row">
+      <a class="nav-item" href="index.html" style="background:var(--azul-suave);">
+        <img src="icons/nav/inicio.png"/><span class="lbl" style="color:var(--azul)">Inicio</span>
+      </a>
+      <a class="nav-item" href="modules/alumnos.html">
+        <img src="icons/nav/alumnos.png"/><span class="lbl">Alumnos</span>
+      </a>
+      <a class="nav-item" href="modules/grupos.html">
+        <img src="icons/nav/grupos.png"/><span class="lbl">Grupos</span>
+      </a>
+      <a class="nav-item" href="modules/ejercicios.html">
+        <img src="icons/nav/ejercicios.png"/><span class="lbl">Ejercicios</span>
+      </a>
+    </div>
+    <div class="nav-row">
+      <a class="nav-item" href="modules/clases.html">
+        <img src="icons/nav/clases.png"/><span class="lbl">Clases</span>
+      </a>
+      <a class="nav-item" href="modules/torneos.html">
+        <img src="icons/nav/torneos.png"/><span class="lbl">Torneos</span>
+      </a>
+      <a class="nav-item" href="modules/estadisticas.html">
+        <img src="icons/nav/estadisticas.png"/><span class="lbl">Stats</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="content-divider"></div>
+
+  <!-- DASHBOARD -->
+  <div class="page-body">
+
+    <div class="section-title">Resumen</div>
+    <div class="dashboard-grid" id="dashGrid">
+      <div class="dash-card azul" onclick="location.href='modules/alumnos.html'">
+        <span class="dc-icon">👥</span>
+        <div class="dc-num" id="dAlumnos">0</div>
+        <div class="dc-lbl">Alumnos</div>
+        <div class="dc-sub" id="dAlumnosSub">—</div>
+      </div>
+      <div class="dash-card verde" onclick="location.href='modules/grupos.html'">
+        <span class="dc-icon">👨‍👩‍👧</span>
+        <div class="dc-num" id="dGrupos">0</div>
+        <div class="dc-lbl">Grupos</div>
+        <div class="dc-sub" id="dGruposSub">—</div>
+      </div>
+      <div class="dash-card amarillo" onclick="location.href='modules/clases.html'">
+        <span class="dc-icon">📅</span>
+        <div class="dc-num" id="dClases">0</div>
+        <div class="dc-lbl">Clases</div>
+        <div class="dc-sub" id="dClasesSub">—</div>
+      </div>
+      <div class="dash-card rojo" onclick="location.href='modules/torneos.html'">
+        <span class="dc-icon">🏆</span>
+        <div class="dc-num" id="dTorneos">0</div>
+        <div class="dc-lbl">Torneos</div>
+        <div class="dc-sub" id="dTorneosSub">—</div>
+      </div>
+    </div>
+
+    <div class="section-title">Accesos rápidos</div>
+    <div class="accesos">
+      <a class="acceso" href="modules/alumnos.html">
+        <img src="icons/nav/alumnos.png"/>
+        <div><div class="ac-lbl">Alumnos</div><div class="ac-sub">Gestionar alumnos</div></div>
+      </a>
+      <a class="acceso" href="modules/grupos.html">
+        <img src="icons/nav/grupos.png"/>
+        <div><div class="ac-lbl">Grupos</div><div class="ac-sub">Ver grupos</div></div>
+      </a>
+      <a class="acceso" href="modules/clases.html">
+        <img src="icons/nav/clases.png"/>
+        <div><div class="ac-lbl">Clases</div><div class="ac-sub">Registrar clase</div></div>
+      </a>
+      <a class="acceso" href="modules/ejercicios.html">
+        <img src="icons/nav/ejercicios.png"/>
+        <div><div class="ac-lbl">Ejercicios</div><div class="ac-sub">Biblioteca</div></div>
+      </a>
+    </div>
+
+    <div class="section-title">Próximas clases programadas</div>
+    <div class="proximas list-block" id="proximas">
+      <div class="proxima-item" style="justify-content:center;color:var(--gris-4);font-size:.82rem;padding:20px;">
+        No hay clases programadas
+      </div>
+    </div>
+
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="data/store.js"></script>
+  <script>
+    // Fecha
+    const dias = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+    const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    const hoy = new Date();
+    document.getElementById('fechaHoy').textContent =
+      `${dias[hoy.getDay()]}, ${hoy.getDate()} de ${meses[hoy.getMonth()]}`;
+
+    function renderDashboard() {
+      const db = loadDB();
+
+      // Alumnos
+      document.getElementById('dAlumnos').textContent = db.alumnos.length;
+      const sinGrupo = db.alumnos.filter(a => !a.grupoId).length;
+      document.getElementById('dAlumnosSub').textContent = sinGrupo > 0 ? `${sinGrupo} sin grupo` : 'Todos en grupo';
+
+      // Grupos
+      document.getElementById('dGrupos').textContent = db.grupos.length;
+      const totalEnGrupo = db.alumnos.filter(a => a.grupoId).length;
+      document.getElementById('dGruposSub').textContent = `${totalEnGrupo} alumnos`;
+
+      // Clases
+      const clases = db.clases || [];
+      document.getElementById('dClases').textContent = clases.length;
+      const programadas = clases.filter(c => c.estado === 'Programada').length;
+      document.getElementById('dClasesSub').textContent = programadas > 0 ? `${programadas} programadas` : 'Sin programar';
+
+      // Torneos
+      const torneos = db.torneos || [];
+      document.getElementById('dTorneos').textContent = torneos.length;
+      const activos = torneos.filter(t => t.estado === 'En curso').length;
+      document.getElementById('dTorneosSub').textContent = activos > 0 ? `${activos} en curso` : '—';
+
+      // Próximas clases programadas
+      const proximas = clases
+        .filter(c => c.estado === 'Programada')
+        .sort((a,b) => new Date(a.fecha) - new Date(b.fecha))
+        .slice(0,4);
+
+      const cont = document.getElementById('proximas');
+      if (proximas.length === 0) {
+        cont.innerHTML = `<div class="proxima-item" style="justify-content:center;color:var(--gris-4);font-size:.82rem;padding:20px;">No hay clases programadas</div>`;
+      } else {
+        cont.innerHTML = proximas.map(c => {
+          const grupo = c.grupoId ? db.grupos.find(g => g.id === c.grupoId) : null;
+          const fecha = new Date(c.fecha);
+          const hora  = c.hora || '—';
+          return `<div class="proxima-item">
+            <div class="proxima-hora">${hora}</div>
+            <div class="proxima-info">
+              <div class="pi-nombre">${grupo ? grupo.nombre : 'Sin grupo'}</div>
+              <div class="pi-sub">${fecha.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'})}</div>
+            </div>
+            <span class="badge azul" style="margin-left:auto">Programada</span>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    function onImportar(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        if (importarDatos(ev.target.result)) {
+          showToast('✅ Datos importados');
+          renderDashboard();
+        } else {
+          showToast('❌ Error al importar');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    renderDashboard();
+  </script>
+</body>
+</html>
